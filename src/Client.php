@@ -34,7 +34,7 @@ class Client
      * SDK version, sent in the User-Agent header. Keep it in sync with the
      * release tag (vX.Y.Z) and CHANGELOG.md.
      */
-    public const VERSION = '2.2.0';
+    public const VERSION = '2.3.0';
 
     public const HAIRCUTS = [
         'Afro', 'BobCut', 'BowlCut', 'BoxBraids', 'BuzzCut', 'Chignon', 'CombOver',
