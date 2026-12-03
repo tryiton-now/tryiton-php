@@ -22,7 +22,7 @@ namespace TryItOn;
  *
  * @phpstan-type LiveGarment array{id: string, category: string, subcategory: string|null, description: string|null, prompt: string, enhancePrompt: bool, items: list<string>|null, createdAt: string}
  * @phpstan-type LiveSession array{id: string, status: 'active'|'ended', endReason: string|null, seconds: int, creditsCharged: int, endUserId: string|null, createdAt: string, endedAt: string|null}
- * @phpstan-type LiveSessionStart array{ok: true, session: LiveSession, clientSecret: string, connection: array{provider: string, model: string, token: string}, secondsPerCredit: int, maxSeconds: int, secondsLeft: int, garment: array{id: string, category: string, subcategory: string|null, description: string|null, prompt: string, enhancePrompt: bool, items: list<string>|null, createdAt: string, input: array{prompt: string, enhancePrompt: bool, referenceImage: string}}|null}
+ * @phpstan-type LiveSessionStart array{ok: true, session: LiveSession, clientSecret: string, connection: array{provider: string, model: string, token: string|null, vidu?: array{rtc: array{token: string, userId: string}, renderUid: string}, backup?: string|null}, secondsPerCredit: int, maxSeconds: int, secondsLeft: int, garment: array{id: string, category: string, subcategory: string|null, description: string|null, prompt: string, enhancePrompt: bool, items: list<string>|null, createdAt: string, input: array{prompt: string, enhancePrompt: bool, referenceImage: string}}|null}
  *
  * @see https://docs.tryiton.now
  */

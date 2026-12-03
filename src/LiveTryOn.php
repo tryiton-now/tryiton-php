@@ -119,7 +119,11 @@ trait LiveTryOn
      * max_seconds (cap this session, 10..maxSeconds), end_user_id (your id for
      * the end user: one stream per end user, a restart ends their previous
      * one), allowed_origin (lock the media token to your site, e.g.
-     * "https://shop.example.com"). camelCase keys (garmentId, ...) work too.
+     * "https://shop.example.com"), providers (what the browser client can
+     * play, 'decart' included; left out, the session starts on Decart with
+     * the Vidu backup during connect; ['decart', 'vidu'] with tryiton-live
+     * 0.4+ may also start on Vidu while Decart is down; ['decart'] turns the
+     * backup off). camelCase keys (garmentId, ...) work too.
      *
      * @param array<string, mixed> $params
      * @return LiveSessionStart
@@ -131,6 +135,7 @@ trait LiveTryOn
             'max_seconds' => self::param($params, 'maxSeconds', 'max_seconds'),
             'end_user_id' => self::param($params, 'endUserId', 'end_user_id'),
             'allowed_origin' => self::param($params, 'allowedOrigin', 'allowed_origin'),
+            'providers' => self::param($params, 'providers', 'providers'),
         ];
 
         /** @var LiveSessionStart $start */
