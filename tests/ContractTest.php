@@ -18,7 +18,7 @@ use TryItOn\TryItOnException;
 final class ContractTest extends TestCase
 {
     /** Methods that also accept camelCase param keys; their cases run both ways. */
-    private const CAMEL_CASE_METHODS = ['prepareLiveGarment', 'prepareLiveOutfit', 'startLiveSession'];
+    private const CAMEL_CASE_METHODS = ['prepareLiveGarment', 'prepareLiveOutfit', 'startLiveSession', 'listLiveSessions'];
 
     /** @var \stdClass|null */
     private static $fixture;
@@ -144,6 +144,8 @@ final class ContractTest extends TestCase
                 return $client->startLiveSession($options);
             case 'getLiveSession':
                 return $client->getLiveSession($params['sessionId']);
+            case 'listLiveSessions':
+                return $client->listLiveSessions($options);
             case 'stopLiveSession':
                 return $client->stopLiveSession($params['sessionId']);
         }

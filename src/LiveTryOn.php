@@ -12,6 +12,7 @@ namespace TryItOn;
  *
  * @phpstan-import-type LiveGarment from Client
  * @phpstan-import-type LiveSession from Client
+ * @phpstan-import-type LiveSessionPage from Client
  * @phpstan-import-type LiveSessionStart from Client
  */
 trait LiveTryOn
@@ -146,7 +147,11 @@ trait LiveTryOn
 
     /**
      * Status and usage of a live session (id, status, endReason, seconds,
-     * creditsCharged, endUserId, createdAt, endedAt).
+     * creditsCharged, endUserId, apiKeyId, refunded, creditsRefunded,
+     * createdAt, endedAt). creditsCharged is what was charged; refunded is
+     * true when the held credit was given back for a failed connect or
+     * support refunded the session, and creditsRefunded is the credits
+     * support refunded by hand (0 otherwise).
      *
      * @return LiveSession
      */
@@ -156,6 +161,47 @@ trait LiveTryOn
         $session = self::arrayField($this->request('GET', '/live/sessions/' . rawurlencode($sessionId)), 'session');
 
         return $session;
+    }
+
+    /**
+     * Your API live sessions, newest first, one page at a time. Returns
+     * ['sessions' => [...], 'nextCursor' => ...]; pass nextCursor as cursor
+     * for the next (older) page. It is null on the last page.
+     *
+     * Accepts (all optional): limit (1-100, default 20), cursor (the previous
+     * page's nextCursor), status ('active' or 'ended'), end_reason (e.g.
+     * 'user', 'error', 'out_of_credits', 'time_limit'), api_key_id (only
+     * sessions started with that key), refunded (true: only refunded
+     * sessions; false doesn't filter). camelCase keys (endReason, apiKeyId)
+     * work too.
+     *
+     * @param array<string, mixed> $params
+     * @return LiveSessionPage
+     */
+    public function listLiveSessions(array $params = []): array
+    {
+        $limit = $params['limit'] ?? null;
+        $query = [
+            'limit' => is_int($limit) || is_string($limit) ? (string) $limit : null,
+            'cursor' => $params['cursor'] ?? null,
+            'status' => $params['status'] ?? null,
+            'end_reason' => self::param($params, 'endReason', 'end_reason'),
+            'api_key_id' => self::param($params, 'apiKeyId', 'api_key_id'),
+            // refunded=false doesn't filter, so only true is sent (and as "true", not http_build_query's "1").
+            'refunded' => self::param($params, 'refunded', 'refunded') === true ? 'true' : null,
+        ];
+        $query = array_filter($query, static fn ($v): bool => $v !== null);
+        // Keys sorted: the order every TryItOn SDK sends.
+        ksort($query);
+        $path = '/live/sessions' . ($query === [] ? '' : '?' . http_build_query($query, '', '&', PHP_QUERY_RFC3986));
+
+        $data = $this->request('GET', $path);
+        unset($data['ok']);
+
+        /** @var LiveSessionPage $page */
+        $page = $data;
+
+        return $page;
     }
 
     /**
