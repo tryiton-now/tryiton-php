@@ -102,7 +102,7 @@ $start = $client->startLiveSession([
 header('Content-Type: application/json');
 echo json_encode($start);
 
-$client->getLiveSession($start['session']['id']);   // ['status' => ..., 'seconds' => ..., 'creditsCharged' => ..., ...]
+$client->getLiveSession($start['session']['id']);   // ['status' => ..., 'seconds' => ..., 'creditsCharged' => ..., 'refunded' => ..., ...]
 $client->stopLiveSession($start['session']['id']);  // end it from your server
 $client->getLiveConfig();                           // ['enabled' => ..., 'secondsPerCredit' => ..., 'maxSeconds' => ..., ...]
 ```
@@ -144,6 +144,26 @@ $next   = $client->prepareLiveOutfit(['garment_ids' => [$jacket['id'], $trousers
 ```
 
 `prepareLiveOutfit()` also takes `instructions` and `enhance_prompt`, as above.
+
+### Session history
+
+List your sessions, newest first, for usage reports or billing checks. Every session carries `creditsCharged`,
+`refunded` (the held credit was given back for a failed connect, or support refunded it), `creditsRefunded` (credits
+support refunded by hand) and `apiKeyId` (the key that started it).
+
+```php
+$cursor = null;
+do {
+    $page = $client->listLiveSessions(['limit' => 100, 'status' => 'ended', 'cursor' => $cursor]);
+    foreach ($page['sessions'] as $s) {
+        echo $s['id'], ' ', $s['creditsCharged'], ' ', $s['refunded'] ? 'refunded' : '', "\n";
+    }
+    $cursor = $page['nextCursor'];
+} while ($cursor !== null);
+```
+
+Filters (all optional): `limit` (1-100, default 20), `cursor`, `status` (`'active'` | `'ended'`), `end_reason`,
+`api_key_id` and `refunded => true` (only refunded sessions). camelCase keys (`endReason`, `apiKeyId`) work too.
 
 ## Error handling
 
