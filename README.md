@@ -165,6 +165,33 @@ do {
 Filters (all optional): `limit` (1-100, default 20), `cursor`, `status` (`'active'` | `'ended'`), `end_reason`,
 `api_key_id` and `refunded => true` (only refunded sessions). camelCase keys (`endReason`, `apiKeyId`) work too.
 
+## Webhooks
+
+Set up an endpoint in the dashboard and we POST a signed `tryon.completed` or `tryon.failed` event when a job
+finishes, so you don't have to poll. `Webhook::verify` checks the signature and returns the event. Pass the **raw**
+body: decoded and re-encoded JSON doesn't verify.
+
+```php
+use TryItOn\TryItOnException;
+use TryItOn\Webhook;
+
+try {
+    $event = Webhook::verify(file_get_contents('php://input'), $_SERVER, getenv('TRYITON_WEBHOOK_SECRET'));
+} catch (TryItOnException $e) {
+    http_response_code(400);
+    exit;
+}
+
+http_response_code(200);
+if ($event['type'] === 'tryon.completed') {
+    error_log($event['data']['jobId'] . ' ' . implode(' ', $event['data']['output']));
+}
+```
+
+It throws a `TryItOnException` with `errorName` `"WebhookVerificationFailed"` when a header is missing, the timestamp
+is more than 5 minutes off (the fourth argument changes that), no signature matches or the body isn't JSON. Headers
+can come from `$_SERVER`, `getallheaders()` or a PSR-7 request's `getHeaders()`. See the [webhooks guide](https://docs.tryiton.now/docs/guides/webhooks).
+
 ## Error handling
 
 All failures throw `TryItOn\TryItOnException`, which carries the HTTP status code and the API error name.

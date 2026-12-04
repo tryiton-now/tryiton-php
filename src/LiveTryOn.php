@@ -121,10 +121,10 @@ trait LiveTryOn
      * the end user: one stream per end user, a restart ends their previous
      * one), allowed_origin (lock the media token to your site, e.g.
      * "https://shop.example.com"), providers (what the browser client can
-     * play, 'decart' included; left out, the session starts on Decart with
-     * the Vidu backup during connect; ['decart', 'vidu'] with tryiton-live
-     * 0.4+ may also start on Vidu while Decart is down; ['decart'] turns the
-     * backup off). camelCase keys (garmentId, ...) work too.
+     * play, 'decart' (the primary stream) included; left out, the session
+     * starts on the primary stream with the backup ('vidu') during connect;
+     * ['decart', 'vidu'] with tryiton-live 0.4+ may also start on the backup
+     * while the primary stream is down; ['decart'] turns the backup off). camelCase keys (garmentId, ...) work too.
      *
      * @param array<string, mixed> $params
      * @return LiveSessionStart

@@ -6,6 +6,15 @@ All notable changes to `tryiton/tryiton` are documented here. The format is base
 
 ## [Unreleased]
 
+## [2.5.0] - 2026-12-04
+
+### Added
+
+- `Webhook::verify($payload, $headers, $secret, $toleranceSeconds = 300, $now = null)`: checks that a webhook request came from TryItOn and returns the event
+  (`tryon.completed`, `tryon.failed`, `webhook.test`). Verifies the Standard Webhooks signature with your
+  `whsec_` secret, accepts either secret during a rotation and rejects timestamps more than 5 minutes off.
+  Raises `TryItOnException` with `errorName` `"WebhookVerificationFailed"` otherwise. `Webhook::VERIFICATION_FAILED` constant.
+
 ## [2.4.0] - 2026-12-04
 
 ### Added
@@ -21,11 +30,12 @@ All notable changes to `tryiton/tryiton` are documented here. The format is base
 
 ### Added
 
-- `startLiveSession(['providers' => [...]])`: what the browser client can play, `"decart"` included. Live sessions now have the Vidu
-  backup by default: when Decart fails to connect, `tryiton-live` 0.4+ switches the same session to Vidu. Send
-  `["decart", "vidu"]` to also start sessions on Vidu while Decart is down, or `["decart"]` for Decart only.
-- The start response's `connection` can carry `vidu` (the RTC channel, Vidu only) and `backup` (`'vidu'` when the
-  session can switch). `token` is `null` on Vidu.
+- `startLiveSession(['providers' => [...]])`: what the browser client can play, `"decart"` (the primary stream) included. Live sessions now
+  have a backup stream by default: when the primary stream fails to connect, `tryiton-live` 0.4+ switches the same
+  session to the backup (`"vidu"`). Send `["decart", "vidu"]` to also start sessions on the backup while the primary
+  stream is down, or `["decart"]` for the primary stream only.
+- The start response's `connection` can carry `vidu` (the RTC channel, backup stream only) and `backup` (`'vidu'` when the
+  session can switch). `token` is `null` on the backup stream.
 
 ## [2.2.0] - 2026-11-27
 
