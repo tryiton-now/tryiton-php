@@ -1,9 +1,9 @@
 {
   "name": "tryiton/tryiton",
-  "description": "Official PHP SDK for the TryItOn virtual try-on API.",
+  "description": "Official PHP SDK for the TryItOn AI virtual try-on API: clothing, accessories, hairstyles, tattoos and live webcam try-on.",
   "type": "library",
   "license": "MIT",
-  "keywords": ["tryiton", "virtual-try-on", "tryon", "fashion", "ai", "sdk"],
+  "keywords": ["tryiton", "virtual-try-on", "try-on", "tryon", "virtual-fitting-room", "ai-try-on", "clothing-try-on", "hairstyle-try-on", "tattoo-try-on", "live-try-on", "webcam", "fashion", "ecommerce", "ai", "api", "sdk", "php", "laravel"],
   "homepage": "https://docs.tryiton.now",
   "support": {
     "docs": "https://docs.tryiton.now",

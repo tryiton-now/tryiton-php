@@ -6,6 +6,12 @@ All notable changes to `tryiton/tryiton` are documented here. The format is base
 
 ## [Unreleased]
 
+## [2.5.2] - 2026-12-04
+
+### Changed
+
+- No code changes. Richer package keywords and description, and README diagrams for the job lifecycle and live try-on.
+
 ## [2.5.1] - 2026-12-04
 
 ### Changed
@@ -127,7 +133,8 @@ All notable changes to `tryiton/tryiton` are documented here. The format is base
 - First release: `tryOnClothes()`, `tryOnHairstyle()`, `tryOnTattoo()`, `getStatus()`, `waitForResult()`,
   `getCredits()` and `TryItOnException`.
 
-[Unreleased]: https://github.com/tryiton-now/tryiton-php/compare/v2.5.1...HEAD
+[Unreleased]: https://github.com/tryiton-now/tryiton-php/compare/v2.5.2...HEAD
+[2.5.2]: https://github.com/tryiton-now/tryiton-php/compare/v2.5.1...v2.5.2
 [2.5.1]: https://github.com/tryiton-now/tryiton-php/compare/v2.5.0...v2.5.1
 [2.5.0]: https://github.com/tryiton-now/tryiton-php/compare/v2.4.0...v2.5.0
 [2.4.0]: https://github.com/tryiton-now/tryiton-php/compare/v2.3.0...v2.4.0
