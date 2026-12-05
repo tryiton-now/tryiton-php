@@ -116,16 +116,31 @@ trait LiveTryOn
      * package. Contains session, clientSecret, connection, secondsPerCredit,
      * maxSeconds, secondsLeft and garment (with its stream input, or null).
      *
-     * Accepts: garment_id (a prepared garment or outfit to start with),
-     * max_seconds (cap this session, 10..maxSeconds), end_user_id (your id for
-     * the end user: one stream per end user, a restart ends their previous
-     * one), allowed_origin (lock the media token to your site, e.g.
-     * "https://shop.example.com"), providers (what the browser client can
-     * play: send ['vidu', 'ikawn'] with tryiton-live 0.5+, so the session
-     * starts on the primary stream, or on the backup while the primary is
-     * down, and can fail over to the other; left out, the session starts on
-     * the primary stream; codes the server doesn't serve any more are
-     * ignored). camelCase keys (garmentId, ...) work too.
+     * Accepts: garment_id (a prepared garment or outfit to start with; the
+     * primary stream needs one, so without it send providers including
+     * 'ikawn'), max_seconds (cap this session, 10..maxSeconds), end_user_id
+     * (your id for the end user: one stream per end user, a restart ends
+     * their previous one), providers (what the browser client can play, see
+     * below), allowed_origin (still accepted and validated, but it has no
+     * effect now: stream credentials are scoped to the session). camelCase
+     * keys (garmentId, ...) work too.
+     *
+     * providers: send tryiton-live's LIVE_PROVIDERS, ['vidu', 'ikawn'], with
+     * tryiton-live 0.5+. The session then starts on the primary stream, or on
+     * the backup stream while the primary is down, and can fail over to the
+     * other. Left out, the session starts on the primary stream only (a start
+     * never goes to the backup), but tryiton-live 0.5+ can still move it to
+     * the backup stream if the primary fails to connect. Without a
+     * garment_id only the backup stream can start the session: a providers
+     * list without 'ikawn' (or none) then fails with 503
+     * LiveTryonUnavailable. Codes the server no longer serves are ignored, so
+     * a list holding only a retired code acts like leaving providers out.
+     *
+     * connection.token is always null: browsers need tryiton-live 0.4+ to
+     * play the primary stream, and 0.5+ for the backup stream and failover
+     * in both directions. connection.backup is 'ikawn' for a session on the
+     * primary stream and null for one that started on the backup stream
+     * (such a session can still fail over to the primary stream).
      *
      * @param array<string, mixed> $params
      * @return LiveSessionStart
