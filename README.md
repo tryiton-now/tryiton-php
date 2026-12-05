@@ -113,7 +113,7 @@ $garment = $client->prepareLiveGarment([
 $start = $client->startLiveSession([
     'garment_id'     => $garment['id'],
     'end_user_id'    => $shopper->id,               // one stream per end user
-    'allowed_origin' => 'https://shop.example.com',  // locks the media token to your site
+    'providers'      => ['vidu', 'ikawn'],          // tryiton-live's LIVE_PROVIDERS (0.5+)
 ]);
 header('Content-Type: application/json');
 echo json_encode($start);
@@ -122,6 +122,10 @@ $client->getLiveSession($start['session']['id']);   // ['status' => ..., 'second
 $client->stopLiveSession($start['session']['id']);  // end it from your server
 $client->getLiveConfig();                           // ['enabled' => ..., 'secondsPerCredit' => ..., 'maxSeconds' => ..., ...]
 ```
+
+With `providers` the session starts on the primary stream and can fail over to the backup stream. The primary stream
+needs a `garment_id`. To start without one, `providers` must include `'ikawn'`. `allowed_origin` is still accepted but
+has no effect: stream credentials are scoped to the session.
 
 Billing is per `secondsPerCredit` seconds of streamed video, from the first try-on frame. Garment switches during a
 session are free.
