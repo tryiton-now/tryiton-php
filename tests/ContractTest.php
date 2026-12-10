@@ -192,6 +192,9 @@ final class ContractTest extends TestCase
         // HTTP errors carry the status; runtime failures (a failed job, a timeout) have a null status.
         self::assertSame($expected->status, $error->status, 'Error status.');
         self::assertSame($expected->errorName, $error->errorName, 'Error name.');
+        if (property_exists($expected, 'errorCode')) {
+            self::assertSame($expected->errorCode, $error->errorCode, 'Error code.');
+        }
         if (property_exists($expected, 'messageAnyOf')) {
             self::assertContains($error->getMessage(), $expected->messageAnyOf, 'Error message.');
         } else {
