@@ -140,6 +140,47 @@ final class ClientTest extends TestCase
         }
     }
 
+    public function testTheErrorCodeIsTheEnvelopesCode(): void
+    {
+        $body = '{"ok":false,"error":{"name":"OutOfCredits","message":"No credits.","code":"OUT_OF_CREDITS"}}';
+        $client = new Client('key', 'https://api.test/api/v1', 60, new FakeTransport([['status' => 429, 'body' => $body]]));
+
+        try {
+            $client->getCredits();
+            self::fail('Expected a TryItOnException.');
+        } catch (TryItOnException $e) {
+            self::assertSame('OUT_OF_CREDITS', $e->errorCode);
+            self::assertSame('OutOfCredits', $e->errorName);
+            self::assertSame(429, $e->status);
+        }
+    }
+
+    public function testTheErrorCodeIsNullWithoutAStringCode(): void
+    {
+        foreach (['', ',"code":null', ',"code":42'] as $extra) {
+            $body = '{"ok":false,"error":{"name":"BadRequest","message":"Nope."' . $extra . '}}';
+            $client = new Client('key', 'https://api.test/api/v1', 60, new FakeTransport([['status' => 400, 'body' => $body]]));
+
+            try {
+                $client->getCredits();
+                self::fail('Expected a TryItOnException.');
+            } catch (TryItOnException $e) {
+                self::assertNull($e->errorCode);
+                self::assertSame('BadRequest', $e->errorName);
+            }
+        }
+    }
+
+    public function testExistingExceptionConstructorCallsStillWork(): void
+    {
+        $previous = new \RuntimeException('x');
+        $e = new TryItOnException('boom', 500, 'X', $previous);
+
+        self::assertNull($e->errorCode);
+        self::assertSame($previous, $e->getPrevious());
+        self::assertSame('TRYON_FAILED', (new TryItOnException('boom', null, null, null, 'TRYON_FAILED'))->errorCode);
+    }
+
     public function testTheVersionHasAChangelogEntry(): void
     {
         $changelog = file_get_contents(__DIR__ . '/../CHANGELOG.md');

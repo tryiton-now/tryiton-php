@@ -222,10 +222,13 @@ class Client
             $apiError = isset($data['error']) && is_array($data['error']) ? $data['error'] : [];
             $message = $apiError['message'] ?? $data['message'] ?? null;
             $name = $apiError['name'] ?? $data['error'] ?? null;
+            $code = $apiError['code'] ?? null;
             throw new TryItOnException(
                 is_string($message) && $message !== '' ? $message : "HTTP {$statusCode}",
                 $statusCode,
-                is_string($name) ? $name : null
+                is_string($name) ? $name : null,
+                null,
+                is_string($code) ? $code : null
             );
         }
 

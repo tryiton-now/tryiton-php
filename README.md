@@ -214,7 +214,7 @@ can come from `$_SERVER`, `getallheaders()` or a PSR-7 request's `getHeaders()`.
 
 ## Error handling
 
-All failures throw `TryItOn\TryItOnException`, which carries the HTTP status code and the API error name.
+All failures throw `TryItOn\TryItOnException`, which carries the HTTP status code, the API error name and, when the API sends one, a stable error code.
 
 ```php
 use TryItOn\TryItOnException;
@@ -223,8 +223,14 @@ try {
     $client->tryOnFashion([ /* ... */ ]);
 } catch (TryItOnException $e) {
     echo $e->status . ' ' . $e->errorName . ' ' . $e->getMessage(); // e.g. 429 OutOfCredits
+    if ($e->errorCode === 'OUT_OF_CREDITS') {
+        // errorCode is optional (null when absent) and the same in every language.
+    }
 }
 ```
+
+Branch on `errorName` or `errorCode`, not on the message: the message is for people and may be translated. The
+property is `errorCode`, not `code`, because `\Exception::$code` is an int.
 
 `status` is `null` for failures that aren't an HTTP error response: `NetworkError` (including request timeouts),
 `ProcessingError` (the job failed; the message is the reason), `Timeout` (`waitForResult` gave up) and `ConfigError`.
