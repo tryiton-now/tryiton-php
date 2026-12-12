@@ -6,6 +6,8 @@ All notable changes to `tryiton/tryiton` are documented here. The format is base
 
 ## [Unreleased]
 
+## [2.7.0] - 2026-12-12
+
 ### Added
 
 - `TryItOnException::$errorCode`: the API's optional, stable error code (for example `"OUT_OF_CREDITS"`), or `null`
@@ -162,7 +164,8 @@ Live try-on's new backup stream.
 - First release: `tryOnClothes()`, `tryOnHairstyle()`, `tryOnTattoo()`, `getStatus()`, `waitForResult()`,
   `getCredits()` and `TryItOnException`.
 
-[Unreleased]: https://github.com/tryiton-now/tryiton-php/compare/v2.6.0...HEAD
+[Unreleased]: https://github.com/tryiton-now/tryiton-php/compare/v2.7.0...HEAD
+[2.7.0]: https://github.com/tryiton-now/tryiton-php/compare/v2.6.0...v2.7.0
 [2.6.0]: https://github.com/tryiton-now/tryiton-php/compare/v2.5.2...v2.6.0
 [2.5.2]: https://github.com/tryiton-now/tryiton-php/compare/v2.5.1...v2.5.2
 [2.5.1]: https://github.com/tryiton-now/tryiton-php/compare/v2.5.0...v2.5.1
