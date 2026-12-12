@@ -4,6 +4,14 @@ All notable changes to `tryiton/tryiton` are documented here. The format is base
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project follows
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html). Versions are git tags (`vX.Y.Z`).
 
+## [Unreleased]
+
+### Added
+
+- `TryItOnException::$errorCode`: the API's optional, stable error code (for example `"OUT_OF_CREDITS"`), or `null`
+  when the response has none. Branch on it instead of the message, which the API may translate. The constructor takes
+  it as a new last argument, so existing calls are unchanged.
+
 ## [2.6.0] - 2026-12-05
 
 Live try-on's new backup stream.
