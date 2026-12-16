@@ -10,7 +10,9 @@ namespace TryItOn;
  *
  * @internal
  *
+ * @phpstan-import-type LiveConfig from Client
  * @phpstan-import-type LiveGarment from Client
+ * @phpstan-import-type LiveReference from Client
  * @phpstan-import-type LiveSession from Client
  * @phpstan-import-type LiveSessionPage from Client
  * @phpstan-import-type LiveSessionStart from Client
@@ -25,14 +27,19 @@ trait LiveTryOn
      * `tryiton-live` npm package, using the startLiveSession() response
      * (session-scoped credentials, never your API key).
      *
-     * @return array{enabled: bool, secondsPerCredit: int, maxSeconds: int, minCredits: int, maxConcurrentSessions: int}
+     * realtimeEditing (startLiveSession() with a prompt) has its own switch,
+     * price and limits: enabled, secondsPerCredit, maxSeconds, minCredits,
+     * maxConcurrentSessions, maxPromptLength (characters), maxImages (reference
+     * images per prompt) and minSecondsBetweenPrompts.
+     *
+     * @return LiveConfig
      */
     public function getLiveConfig(): array
     {
         $data = $this->request('GET', '/live/config');
         unset($data['ok']);
 
-        /** @var array{enabled: bool, secondsPerCredit: int, maxSeconds: int, minCredits: int, maxConcurrentSessions: int} $config */
+        /** @var LiveConfig $config */
         $config = $data;
 
         return $config;
@@ -109,16 +116,51 @@ trait LiveTryOn
     }
 
     /**
+     * Upload a reference image for realtime editing prompts. Free. Returns the
+     * reference (id, width, height, createdAt). Name it in a prompt as
+     * <Image1> or <Image2> and pass its id in startLiveSession()'s images.
+     * The same image again returns the same reference; one unused for 30 days
+     * is deleted.
+     *
+     * Accepts: image (required; URL or base64 data URL: a cap, a pair of
+     * sunglasses, a background). Images that show nudity are refused.
+     *
+     * @param array<string, mixed> $params
+     * @return LiveReference
+     */
+    public function uploadLiveReference(array $params): array
+    {
+        $body = [
+            'image' => $params['image'] ?? null,
+        ];
+
+        /** @var LiveReference $reference */
+        $reference = self::arrayField($this->request('POST', '/live/references', $body), 'reference');
+
+        return $reference;
+    }
+
+    /**
      * Start a live session for one end user. Holds the first credit.
      *
      * Send the result to the browser unchanged (e.g. json_encode() it in your
      * response); it streams with `connectLiveTryOn` from the `tryiton-live` npm
      * package. Contains session, clientSecret, connection, secondsPerCredit,
      * maxSeconds, secondsLeft and garment (with its stream input, or null).
+     * A realtime editing session also carries edit (prompt, referenceImage,
+     * appliedBy): its first prompt as the device applies it. With appliedBy
+     * 'server' (primary stream) the stream already changed; with 'device' the
+     * browser hands prompt and referenceImage to its stream (tryiton-live
+     * does).
      *
      * Accepts: garment_id (a prepared garment or outfit to start with; the
      * primary stream needs one, so without it send providers including
-     * 'ikawn'), max_seconds (cap this session, 10..maxSeconds), end_user_id
+     * 'ikawn'; not with prompt), prompt (realtime editing instead of a
+     * garment: what the stream should change, e.g. "turn the background into
+     * a neon city street"; checked first, a prompt that isn't allowed fails
+     * with 422 PromptBlocked and holds nothing), images (only with prompt: up
+     * to 2 reference ids from uploadLiveReference(), named in the prompt as
+     * <Image1> and <Image2>), max_seconds (cap this session, 10..maxSeconds), end_user_id
      * (your id for the end user: one stream per end user, a restart ends
      * their previous one), providers (what the browser client can play, see
      * below), allowed_origin (still accepted and validated, but it has no
@@ -149,6 +191,8 @@ trait LiveTryOn
     {
         $body = [
             'garment_id' => self::param($params, 'garmentId', 'garment_id'),
+            'prompt' => $params['prompt'] ?? null,
+            'images' => $params['images'] ?? null,
             'max_seconds' => self::param($params, 'maxSeconds', 'max_seconds'),
             'end_user_id' => self::param($params, 'endUserId', 'end_user_id'),
             'allowed_origin' => self::param($params, 'allowedOrigin', 'allowed_origin'),
@@ -162,9 +206,12 @@ trait LiveTryOn
     }
 
     /**
-     * Status and usage of a live session (id, status, endReason, seconds,
-     * creditsCharged, endUserId, apiKeyId, refunded, creditsRefunded,
-     * createdAt, endedAt). creditsCharged is what was charged; refunded is
+     * Status and usage of a live session (id, status, kind, promptCount,
+     * endReason, seconds, creditsCharged, endUserId, apiKeyId, refunded,
+     * creditsRefunded, createdAt, endedAt). kind is 'garment' (live try-on)
+     * or 'edit' (realtime editing), absent on sessions from before realtime
+     * editing; promptCount is the prompts sent to an edit session after its
+     * start. creditsCharged is what was charged; refunded is
      * true when the held credit was given back for a failed connect or
      * support refunded the session, and creditsRefunded is the credits
      * support refunded by hand (0 otherwise).

@@ -165,6 +165,30 @@ $next   = $client->prepareLiveOutfit(['garment_ids' => [$jacket['id'], $trousers
 
 `prepareLiveOutfit()` also takes `instructions` and `enhance_prompt`, as above.
 
+### Realtime editing (Aurele)
+
+Steer the camera stream with a text prompt instead of a garment: a new outfit, a hair colour, a background. Add up
+to 2 reference images, named in the prompt as `<Image1>` and `<Image2>`. Each new prompt replaces the last one.
+
+```php
+// Once per image (free, cached per image). Images that show nudity are refused.
+$cap = $client->uploadLiveReference(['image' => $capImageUrl]);
+
+// Return $start to the browser as-is, like a try-on session:
+$start = $client->startLiveSession([
+    'prompt'      => 'Put the cap from <Image1> on the person and turn the background into a beach at sunset.',
+    'images'      => [$cap['id']],
+    'end_user_id' => $shopper->id,
+    'providers'   => ['vidu', 'ikawn'],
+]);
+
+// In the browser (tryiton-live 0.6+): await live.setPrompt("Dye the hair pastel pink.");
+```
+
+Every prompt is checked first: one that isn't allowed fails with `422 PromptBlocked` and holds nothing. Edit
+sessions have their own price and limits in `$client->getLiveConfig()['realtimeEditing']`. See
+[Aurele](https://tryiton.now/aurele) and the [docs](https://docs.tryiton.now).
+
 ### Session history
 
 List your sessions, newest first, for usage reports or billing checks. Every session carries `creditsCharged`,

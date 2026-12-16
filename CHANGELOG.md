@@ -6,6 +6,19 @@ All notable changes to `tryiton/tryiton` are documented here. The format is base
 
 ## [Unreleased]
 
+## [2.8.0] - 2026-12-16
+
+Realtime editing (Aurele): a live camera stream steered by a text prompt.
+
+### Added
+
+- `startLiveSession(['prompt' => ..., 'images' => [...]])`: start a realtime editing session instead of a try-on
+  session. The start response carries `edit`, the first prompt as the device applies it.
+- `uploadLiveReference(['image' => ...])`: upload a reference image for prompts (`<Image1>`, `<Image2>`).
+- `getLiveConfig()['realtimeEditing']`: the switch, price and limits of edit sessions.
+- Sessions carry `kind` (`'garment'` | `'edit'`) and `promptCount`.
+- PHPStan types `LiveConfig`, `LiveEditConfig`, `LiveReference` and `LiveEditInput` on `Client`.
+
 ## [2.7.0] - 2026-12-12
 
 ### Added
@@ -164,7 +177,8 @@ Live try-on's new backup stream.
 - First release: `tryOnClothes()`, `tryOnHairstyle()`, `tryOnTattoo()`, `getStatus()`, `waitForResult()`,
   `getCredits()` and `TryItOnException`.
 
-[Unreleased]: https://github.com/tryiton-now/tryiton-php/compare/v2.7.0...HEAD
+[Unreleased]: https://github.com/tryiton-now/tryiton-php/compare/v2.8.0...HEAD
+[2.8.0]: https://github.com/tryiton-now/tryiton-php/compare/v2.7.0...v2.8.0
 [2.7.0]: https://github.com/tryiton-now/tryiton-php/compare/v2.6.0...v2.7.0
 [2.6.0]: https://github.com/tryiton-now/tryiton-php/compare/v2.5.2...v2.6.0
 [2.5.2]: https://github.com/tryiton-now/tryiton-php/compare/v2.5.1...v2.5.2
