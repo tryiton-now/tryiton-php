@@ -142,6 +142,8 @@ final class ContractTest extends TestCase
                 return $client->prepareLiveOutfit($options);
             case 'startLiveSession':
                 return $client->startLiveSession($options);
+            case 'uploadLiveReference':
+                return $client->uploadLiveReference($options);
             case 'getLiveSession':
                 return $client->getLiveSession($params['sessionId']);
             case 'listLiveSessions':
