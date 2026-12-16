@@ -27,7 +27,7 @@ namespace TryItOn;
  * @phpstan-type LiveConfig array{enabled: bool, secondsPerCredit: int, maxSeconds: int, minCredits: int, maxConcurrentSessions: int, realtimeEditing?: LiveEditConfig}
  * @phpstan-type LiveReference array{id: string, width: int|null, height: int|null, createdAt: string}
  * @phpstan-type LiveEditInput array{prompt: string, referenceImage: string|null, appliedBy: 'server'|'device'}
- * @phpstan-type LiveSessionStart array{ok: true, session: LiveSession, clientSecret: string, connection: array{provider: string, model: string, token: string|null, vidu?: array{rtc: array{token: string, userId: string}, renderUid: string}, ikawn?: array{session: array<string, mixed>}, backup?: string|null}, secondsPerCredit: int, maxSeconds: int, secondsLeft: int, garment: array{id: string, category: string, subcategory: string|null, description: string|null, prompt: string, enhancePrompt: bool, items: list<string>|null, createdAt: string, input: array{prompt: string, enhancePrompt: bool, referenceImage: string}}|null, edit?: LiveEditInput}
+ * @phpstan-type LiveSessionStart array{ok: true, session: LiveSession, clientSecret: string, connection: array{provider: string, model: string, token: string|null, stream?: array<string, mixed>, failover?: string|null, vidu?: array{rtc: array{token: string, userId: string}, renderUid: string}, ikawn?: array{session: array<string, mixed>}, backup?: string|null}, secondsPerCredit: int, maxSeconds: int, secondsLeft: int, garment: array{id: string, category: string, subcategory: string|null, description: string|null, prompt: string, enhancePrompt: bool, items: list<string>|null, createdAt: string, input: array{prompt: string, enhancePrompt: bool, referenceImage: string}}|null, edit?: LiveEditInput}
  *
  * @see https://docs.tryiton.now
  */
@@ -39,7 +39,7 @@ class Client
      * SDK version, sent in the User-Agent header. Keep it in sync with the
      * release tag (vX.Y.Z) and CHANGELOG.md.
      */
-    public const VERSION = '2.8.0';
+    public const VERSION = '2.9.0';
 
     public const HAIRCUTS = [
         'Afro', 'BobCut', 'BowlCut', 'BoxBraids', 'ButterflyCut', 'BuzzCut', 'Chignon',
