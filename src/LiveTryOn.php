@@ -155,7 +155,7 @@ trait LiveTryOn
      *
      * Accepts: garment_id (a prepared garment or outfit to start with; the
      * primary stream needs one, so without it send providers including
-     * 'ikawn'; not with prompt), prompt (realtime editing instead of a
+     * 'backup'; not with prompt), prompt (realtime editing instead of a
      * garment: what the stream should change, e.g. "turn the background into
      * a neon city street"; checked first, a prompt that isn't allowed fails
      * with 422 PromptBlocked and holds nothing), images (only with prompt: up
@@ -167,22 +167,26 @@ trait LiveTryOn
      * effect now: stream credentials are scoped to the session). camelCase
      * keys (garmentId, ...) work too.
      *
-     * providers: send tryiton-live's LIVE_PROVIDERS, ['vidu', 'ikawn'], with
-     * tryiton-live 0.5+. The session then starts on the primary stream, or on
+     * providers: send tryiton-live's LIVE_PROVIDERS, ['primary', 'backup'], with
+     * tryiton-live 0.7+. The session then starts on the primary stream, or on
      * the backup stream while the primary is down, and can fail over to the
      * other. Left out, the session starts on the primary stream only (a start
      * never goes to the backup), but tryiton-live 0.5+ can still move it to
      * the backup stream if the primary fails to connect. Without a
      * garment_id only the backup stream can start the session: a providers
-     * list without 'ikawn' (or none) then fails with 503
+     * list without 'backup' (or none) then fails with 503
      * LiveTryonUnavailable. Codes the server no longer serves are ignored, so
      * a list holding only a retired code acts like leaving providers out.
      *
      * connection.token is always null: browsers need tryiton-live 0.4+ to
      * play the primary stream, and 0.5+ for the backup stream and failover
-     * in both directions. connection.backup is 'ikawn' for a session on the
+     * in both directions. connection.stream is what the browser joins; pass it
+     * on unchanged. connection.failover is 'backup' for a session on the
      * primary stream and null for one that started on the backup stream
-     * (such a session can still fail over to the primary stream).
+     * (such a session can still fail over to the primary stream). Both come
+     * with providers holding 'primary' or 'backup'. Without providers, or with
+     * older codes, the API answers the shape that integration was built for
+     * (connection.vidu, connection.ikawn, connection.backup, all deprecated).
      *
      * @param array<string, mixed> $params
      * @return LiveSessionStart
