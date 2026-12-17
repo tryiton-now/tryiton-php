@@ -89,6 +89,9 @@ $status  = $client->getStatus($jobId);  // ['status' => ..., 'output' => [...], 
 $credits = $client->getCredits();        // ['on_demand' => ..., 'subscription' => ..., 'purchased' => ..., 'reserved' => ...]
 ```
 
+Credits are prepaid and never expire, and bigger packs cost less per credit. See the
+[volume rates](https://docs.tryiton.now/docs/concepts/credits-and-pricing#volume-rates).
+
 ## Live try-on (real-time webcam)
 
 [![Live virtual try-on: outfits swap on a moving shopper in real time](https://raw.githubusercontent.com/tryiton-now/tryiton-live/main/.github/assets/live-try-on.webp)](https://tryiton.now/virtual-fitting-room)
